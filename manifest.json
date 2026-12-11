@@ -1,0 +1,18 @@
+{
+  "name": "Trip Buddy - หารค่าทริปน่ารักๆ",
+  "short_name": "Trip Buddy",
+  "description": "แอปจดค่าใช้จ่ายและคำนวณยอดหารทริปกับเพื่อน",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#F9E488",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

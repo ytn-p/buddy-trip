@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Trip Buddy</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+
+  <!-- Google Fonts: Bai Jamjuree -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Minimal Icons, Chart.js, html2canvas, jsPDF -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-app: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2ECE1;
+      --text-main: #222222;
+      --text-muted: #767168;
+      --border-color: #E8E1D5;
+      --nav-bg: #1F1F1F;
+      --nav-icon: #A0A0A0;
+      --nav-active-bg: #FFFFFF;
+      --nav-active-icon: #1F1F1F;
+
+      --pastel-green: #CDEAC0;
+      --pastel-blue: #C6E6FB;
+      --pastel-yellow: #F9E488;
+      --pastel-pink: #F8C8DC;
+
+      --status-receive-bg: #D4F4DD;
+      --status-receive-text: #1B6E32;
+      --status-pay-bg: #FFD6E0;
+      --status-pay-text: #A82043;
+      --status-settled-bg: #EAEAEA;
+      --status-settled-text: #555555;
+
+      --shadow-soft: 0 8px 24px rgba(34, 34, 34, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #161618;
+      --bg-card: #222226;
+      --bg-subtle: #2C2C32;
+      --text-main: #F5F5F7;
+      --text-muted: #9E9EA8;
+      --border-color: #34343C;
+      --nav-bg: #2B2B30;
+      --nav-icon: #8E8E98;
+      --nav-active-bg: #F9E488;
+      --nav-active-icon: #161618;
+
+      --pastel-green: #2B4635;
+      --pastel-blue: #253D4D;
+      --pastel-yellow: #4A4121;
+      --pastel-pink: #4D2A38;
+
+      --status-receive-bg: #1E3F2B;
+      --status-receive-text: #7EE29B;
+      --status-pay-bg: #4A222E;
+      --status-pay-text: #FF94B0;
+      --status-settled-bg: #323238;
+      --status-settled-text: #B0B0BA;
+
+      --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Bai Jamjuree', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 108px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      padding: 18px 20px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-app);
+      z-index: 20;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #F9E488;
+      color: #222222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #222222;
+    }
+
+    .brand-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .page {
+      display: none;
+      padding: 10px 20px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .trip-hero {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .trip-hero h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .trip-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .stat-card.green { background: var(--pastel-green); }
+    .stat-card.blue { background: var(--pastel-blue); }
+    .stat-card.yellow { background: var(--pastel-yellow); }
+    .stat-card.pink { background: var(--pastel-pink); }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-head h3 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-item {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .expense-item:active {
+      transform: scale(0.98);
+    }
+
+    .exp-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .exp-cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .exp-info {
+      min-width: 0;
+    }
+
+    .exp-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .exp-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .exp-right {
+      text-align: right;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .exp-thb {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .exp-orig {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      pointer-events: auto;
+      background: var(--nav-bg);
+      border-radius: 99px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 410px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--nav-icon);
+      width: 50px;
+      height: 44px;
+      border-radius: 99px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      gap: 2px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn.active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-icon);
+    }
+
+    .nav-add-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #F9E488;
+      color: #1F1F1F;
+      border: 3px solid var(--nav-bg);
+      margin-top: -18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(249, 228, 136, 0.45);
+      transition: transform 0.15s;
+    }
+
+    .nav-add-btn:active {
+      transform: scale(0.92);
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: #222;
+      background: var(--bg-card);
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border-radius: 15px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #222222;
+      color: #FFFFFF;
+      width: 100%;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      background: #F9E488;
+      color: #161618;
+    }
+
+    .btn-pastel {
+      background: var(--pastel-blue);
+      color: var(--text-main);
+    }
+
+    .btn-danger {
+      background: #FFD6E0;
+      color: #A82043;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12px;
+      border-radius: 11px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cat-pill {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .cat-pill.selected {
+      background: var(--pastel-yellow);
+      border-color: #222;
+    }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .member-chip {
+      padding: 6px 12px 6px 6px;
+      border-radius: 99px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: all 0.15s;
+    }
+
+    .member-chip.selected {
+      opacity: 1;
+      border-color: #222;
+      background: var(--bg-card);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #222222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .curr-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+    }
+
+    .curr-btns {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .curr-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .curr-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .sub-tabs {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .st-receive { background: var(--status-receive-bg); color: var(--status-receive-text); }
+    .st-pay { background: var(--status-pay-bg); color: var(--status-pay-text); }
+    .st-settled { background: var(--status-settled-bg); color: var(--status-settled-text); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 28px 28px 0 0;
+      padding: 22px 20px 32px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .loader-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #FFD6E0, #F9E488, #CDEAC0);
+      z-index: 200;
+      display: none;
+    }
+
+    #export-area {
+      background: #FAF6F0;
+      color: #222222;
+      padding: 24px;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader-bar" id="loader"></div>
+
+  <header>
+    <div class="brand-title">
+      <div class="brand-logo"><i data-lucide="compass" style="width:20px;height:20px;"></i></div>
+      <div>
+        <h1>Trip Buddy</h1>
+        <span id="sync-status">พร้อมใช้งาน</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="syncData()" title="ซิงค์ข้อมูล"><i data-lucide="refresh-cw" style="width:18px;height:18px;"></i></button>
+      <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="สลับโหมดกลางวัน/กลางคืน"><i data-lucide="sun" style="width:18px;height:18px;"></i></button>
+    </div>
+  </header>
+
+  <!-- 1. HOME PAGE -->
+  <section id="page-home" class="page active">
+    <div class="trip-hero" onclick="switchTab('trip')">
+      <div>
+        <h2 id="home-trip-name">กำลังโหลดทริป...</h2>
+        <span class="trip-date-badge"><i data-lucide="calendar" style="width:13px;height:13px;"></i> <span id="home-trip-dates">-</span></span>
+      </div>
+      <i data-lucide="chevron-right" style="width:20px;height:20px;color:var(--text-muted);"></i>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card green">
+        <div class="stat-label"><i data-lucide="wallet" style="width:14px;height:14px;"></i> ยอดรวมทริป</div>
+        <div class="stat-value" id="stat-total">฿0</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label"><i data-lucide="user-check" style="width:14px;height:14px;"></i> เฉลี่ยต่อคน</div>
+        <div class="stat-value" id="stat-avg">฿0</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-label"><i data-lucide="users" style="width:14px;height:14px;"></i> สมาชิกทั้งหมด</div>
+        <div class="stat-value" id="stat-members">0 คน</div>
+      </div>
+      <div class="stat-card pink">
+        <div class="stat-label"><i data-lucide="receipt" style="width:14px;height:14px;"></i> รายการทั้งหมด</div>
+        <div class="stat-value" id="stat-count">0 บิล</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3>รายการค่าใช้จ่ายล่าสุด</h3>
+      <span style="font-size:12px; color:var(--text-muted);">แตะเพื่อแก้ไข/ลบ</span>
+    </div>
+    <div class="expense-list" id="home-expense-list"></div>
+  </section>
+
+  <!-- 2. TRIP PAGE -->
+  <section id="page-trip" class="page">
+    <div class="section-head">
+      <h3>ตั้งค่าทริปปัจจุบัน</h3>
+      <button class="btn btn-pastel btn-sm" onclick="createNewTripModal()"><i data-lucide="plus" style="width:14px;height:14px;"></i> สร้างทริปใหม่</button>
+    </div>
+
+    <div class="card-box">
+      <div class="form-group">
+        <label class="form-label">ชื่อทริป</label>
+        <input type="text" id="edit-trip-name" class="form-control" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;" class="form-group">
+        <div>
+          <label class="form-label">วันเริ่มต้น</label>
+          <input type="date" id="edit-trip-start" class="form-control" />
+        </div>
+        <div>
+          <label class="form-label">วันสิ้นสุด</label>
+          <input type="date" id="edit-trip-end" class="form-control" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <label class="form-label" style="margin:0;">สมาชิกในทริป (แตะรูปเพื่อใส่รูปตัวเอง)</label>
+          <button class="btn btn-pastel btn-sm" onclick="addMemberToCurrentTrip()"><i data-lucide="user-plus" style="width:14px;height:14px;"></i> เพิ่มสมาชิก</button>
+        </div>
+        <div id="trip-members-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveCurrentTrip()">บันทึกข้อมูลทริป</button>
+        <button class="btn btn-danger" onclick="deleteCurrentTrip()"><i data-lucide="trash-2" style="width:15px;height:15px;"></i> ลบทริป</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h3>ทริปทั้งหมด / ทริปที่ผ่านมา</h3>
+    </div>
+    <div id="all-trips-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </section>
+
+  <!-- 3. DASHBOARD PAGE -->
+  <section id="page-dashboard" class="page">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchDashTab('daily', this)">สรุปรายวัน</button>
+      <button class="sub-tab" onclick="switchDashTab('settle', this)">หารยอด & โอนคืน</button>
+    </div>
+
+    <div id="dash-daily">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14px;">ยอดใช้จ่ายรายวัน (THB)</strong>
+          <select id="day-filter" class="form-control" style="width:auto; padding:6px 10px; font-size:12px;" onchange="renderDashboard()">
+            <option value="ALL">ภาพรวมทุกวัน</option>
+          </select>
+        </div>
+        <canvas id="dailyChart" height="170"></canvas>
+      </div>
+
+      <div class="card-box">
+        <strong style="font-size:14px; display:block; margin-bottom:10px;">แยกตามหมวดหมู่</strong>
+        <div id="category-breakdown" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div id="daily-cards-container"></div>
+    </div>
+
+    <div id="dash-settle" style="display:none;">
+      <div id="export-area">
+        <div style="margin-bottom:14px;">
+          <h3 id="rep-trip-title" style="font-size:18px; font-weight:700;">สรุปค่าใช้จ่ายทริป</h3>
+          <p id="rep-trip-sub" style="font-size:12px; color:#666;"></p>
+        </div>
+
+        <h4 style="font-size:14px; margin-bottom:8px;">สรุปยอดรายบุคคล</h4>
+        <div id="individual-summary" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+
+        <h4 style="font-size:14px; margin-bottom:8px;">รายการโอนเงินคืน (ลดจำนวนครั้งโอน)</h4>
+        <div id="settlement-transfers" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+
+        <div id="export-daily-mini" style="font-size:12px; border-top:1px dashed #CCC; padding-top:10px;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+        <button class="btn btn-pastel" onclick="exportReport('png')"><i data-lucide="image" style="width:16px;height:16px;"></i> บันทึกรูป PNG</button>
+        <button class="btn btn-primary" onclick="exportReport('pdf')"><i data-lucide="file-text" style="width:16px;height:16px;"></i> ส่งออก PDF</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SETTING PAGE -->
+  <section id="page-setting" class="page">
+    <div class="card-box">
+      <h3 style="font-size:16px; margin-bottom:12px;">อัตราแลกเปลี่ยน (เทียบเป็น THB)</h3>
+      <div class="form-group">
+        <label class="form-label">1 JPY (¥) เท่ากับกี่บาท (THB)</label>
+        <input type="number" step="0.0001" id="rate-jpy" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">1 CNY (¥) เท่ากับกี่บาท (THB)</label>
+        <input type="number" step="0.0001" id="rate-cny" class="form-control" />
+      </div>
+      <button class="btn btn-primary" onclick="saveExchangeRates()">บันทึกอัตราแลกเปลี่ยน</button>
+    </div>
+  </section>
+
+  <!-- 5. ADD / EDIT EXPENSE MODAL -->
+  <div class="modal-backdrop" id="expense-modal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="modal-exp-title" style="font-size:18px;">เพิ่มค่าใช้จ่าย</h3>
+        <button class="icon-btn" style="width:32px; height:32px;" onclick="closeExpenseModal()"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+      </div>
+
+      <input type="hidden" id="exp-id" />
+
+      <div class="form-group">
+        <label class="form-label">วันที่</label>
+        <input type="date" id="exp-date" class="form-control" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ชื่อรายการ</label>
+        <input type="text" id="exp-title" class="form-control" placeholder="เช่น ราเมง, ค่ารถไฟ" />
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="form-label" style="margin:0;">หมวดหมู่</label>
+          <button type="button" class="btn btn-pastel btn-sm" onclick="promptNewCategory()">+ เพิ่มหมวดหมู่</button>
+        </div>
+        <div class="cat-grid" id="exp-cat-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">จำนวนเงิน & สกุลเงิน</label>
+        <div class="curr-row">
+          <input type="number" step="any" id="exp-amount" class="form-control" placeholder="0.00" oninput="updateConvertedTHB()" />
+          <div class="curr-btns">
+            <button type="button" class="curr-btn active" data-curr="THB" onclick="selectCurrency('THB')">THB ฿</button>
+            <button type="button" class="curr-btn" data-curr="JPY" onclick="selectCurrency('JPY')">JPY ¥</button>
+            <button type="button" class="curr-btn" data-curr="CNY" onclick="selectCurrency('CNY')">CNY ¥</button>
+          </div>
+        </div>
+        <div id="converted-preview" style="font-size:12px; color:var(--text-muted); margin-top:6px; font-weight:600;">
+          เทียบเท่า: ฿0.00
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="form-label" style="margin:0;">ใครเป็นคนจ่าย</label>
+          <button type="button" class="btn btn-pastel btn-sm" onclick="quickAddMember()">+ เพิ่มสมาชิก</button>
+        </div>
+        <div class="member-chips" id="exp-payer-chips"></div>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="form-label" style="margin:0;">หารบิลนี้กับใครบ้าง</label>
+          <button type="button" class="btn btn-pastel btn-sm" onclick="toggleAllSplitMembers()">เลือก/สลับทั้งหมด</button>
+        </div>
+        <div class="member-chips" id="exp-split-chips"></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:18px;">
+        <button type="button" id="btn-save-expense" class="btn btn-primary" onclick="submitExpense()">บันทึกรายการ</button>
+        <button type="button" id="btn-delete-expense" class="btn btn-danger" style="display:none;" onclick="confirmDeleteExpense()"><i data-lucide="trash-2" style="width:15px;height:15px;"></i> ลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (5 BUTTONS) -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <i data-lucide="home" style="width:20px;height:20px;"></i>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-tab="trip" onclick="switchTab('trip')">
+        <i data-lucide="map" style="width:20px;height:20px;"></i>
+        <span>Trip</span>
+      </button>
+      <button class="nav-add-btn" onclick="openExpenseModal()" title="เพิ่มรายการ">
+        <i data-lucide="plus" style="width:26px;height:26px;stroke-width:2.5;"></i>
+      </button>
+      <button class="nav-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <i data-lucide="bar-chart-2" style="width:20px;height:20px;"></i>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-tab="setting" onclick="switchTab('setting')">
+        <i data-lucide="settings" style="width:20px;height:20px;"></i>
+        <span>Setting</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // ฝัง Web App URL จาก Google Apps Script ที่นี่ (ไม่ต้องกรอกบนหน้าเว็บ)
+    const DEFAULT_GAS_URL = '';
+    const PASTEL_PALETTE = ['#FFD6E0', '#C1E1C1', '#C4E4FF', '#F9E488', '#E2D1F9', '#FFD8BE'];
+    const MINIMAL_ICONS = {
+      utensils: 'utensils',
+      train: 'train-front',
+      bed: 'bed-double',
+      bag: 'shopping-bag',
+      ticket: 'ticket',
+      sparkles: 'sparkles'
+    };
+
+    let GAS_URL = DEFAULT_GAS_URL || localStorage.getItem('trip_buddy_gas_url') || '';
+    let isSubmitting = false;
+    let dailyChartInstance = null;
+
+    let appState = JSON.parse(localStorage.getItem('trip_buddy_cache')) || {
+      trips: [
+        {
+          id: 'trip_default',
+          name: 'ทริปใหม่ของฉัน',
+          startDate: new Date().toISOString().split('T')[0],
+          endDate: new Date().toISOString().split('T')[0],
+          isActive: true,
+          members: [
+            { id: 'm1', name: 'สมาชิก 1', avatar: 'A', photo: '', color: '#FFD6E0' },
+            { id: 'm2', name: 'สมาชิก 2', avatar: 'B', photo: '', color: '#C1E1C1' }
+          ]
+        }
+      ],
+      expenses: [],
+      settings: {
+        rates: { THB: 1, JPY: 0.23, CNY: 4.85 },
+        categories: [
+          { id: 'food', name: 'อาหาร', icon: 'utensils' },
+          { id: 'transport', name: 'เดินทาง', icon: 'train' },
+          { id: 'hotel', name: 'ที่พัก', icon: 'bed' },
+          { id: 'shopping', name: 'ช้อปปิ้ง', icon: 'bag' },
+          { id: 'ticket', name: 'ค่าเข้าชม', icon: 'ticket' },
+          { id: 'other', name: 'อื่นๆ', icon: 'sparkles' }
+        ]
+      }
+    };
+
+    let selectedCategory = 'food';
+    let selectedCurrency = 'THB';
+    let selectedPayer = '';
+    let selectedSplits = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('trip_buddy_theme') || 'light';
+      setThemeUI(savedTheme);
+      renderAll();
+      if (GAS_URL) syncData();
+    });
+
+    function setThemeUI(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('theme-toggle');
+      btn.innerHTML = `<i data-lucide="${theme === 'dark' ? 'moon' : 'sun'}" style="width:18px;height:18px;"></i>`;
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('trip_buddy_theme', next);
+      setThemeUI(next);
+      if (dailyChartInstance) renderDashboard();
+    }
+
+    function getCategoryIconHTML(iconKey) {
+      const name = MINIMAL_ICONS[iconKey] || 'tag';
+      return `<i data-lucide="${name}" style="width:18px;height:18px;"></i>`;
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem('trip_buddy_cache', JSON.stringify(appState));
+    }
+
+    async function apiCall(action, payload = {}) {
+      saveLocalCache();
+      if (!GAS_URL) {
+        renderAll();
+        return;
+      }
+      document.getElementById('loader').style.display = 'block';
+      document.getElementById('sync-status').textContent = 'กำลังซิงค์...';
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, payload })
+        });
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          appState = json.data;
+          saveLocalCache();
+          document.getElementById('sync-status').textContent = 'ซิงค์กับ Sheets แล้ว';
+        }
+      } catch (err) {
+        document.getElementById('sync-status').textContent = 'ออฟไลน์ (บันทึกในเครื่อง)';
+      } finally {
+        document.getElementById('loader').style.display = 'none';
+        renderAll();
+      }
+    }
+
+    function syncData() {
+      apiCall('getAll');
+    }
+
+    function getActiveTrip() {
+      return appState.trips.find(t => t.isActive) || appState.trips[0];
+    }
+
+    function getTripExpenses(tripId) {
+      return appState.expenses
+        .filter(e => e.tripId === tripId)
+        .sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    function renderAvatarHTML(member) {
+      if (member && member.photo) {
+        return `<div class="avatar-circle" style="background:${member.color || '#FFD6E0'}"><img src="${member.photo}" alt="${member.name}"/></div>`;
+      }
+      const initial = (member?.name || '?').trim().charAt(0).toUpperCase();
+      return `<div class="avatar-circle" style="background:${member?.color || '#FFD6E0'}">${initial}</div>`;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'trip') renderTripPage();
+      if (tabName === 'setting') renderSettingPage();
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderHome();
+      renderTripPage();
+      renderSettingPage();
+      if (document.getElementById('page-dashboard').classList.contains('active')) {
+        renderDashboard();
+      }
+      lucide.createIcons();
+    }
+
+    function renderHome() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+
+      const expenses = getTripExpenses(trip.id);
+      const totalTHB = expenses.reduce((sum, e) => sum + Number(e.amountTHB || 0), 0);
+      const memberCount = trip.members.length || 1;
+      const avgTHB = totalTHB / memberCount;
+
+      document.getElementById('home-trip-name').textContent = trip.name;
+      document.getElementById('home-trip-dates').textContent = `${trip.startDate} ถึง ${trip.endDate}`;
+      document.getElementById('stat-total').textContent = `฿${formatMoney(totalTHB)}`;
+      document.getElementById('stat-avg').textContent = `฿${formatMoney(avgTHB)}`;
+      document.getElementById('stat-members').textContent = `${trip.members.length} คน`;
+      document.getElementById('stat-count').textContent = `${expenses.length} บิล`;
+
+      const listEl = document.getElementById('home-expense-list');
+      if (expenses.length === 0) {
+        listEl.innerHTML = `<div class="card-box" style="text-align:center; color:var(--text-muted); padding:30px;">ยังไม่มีรายการค่าใช้จ่าย กดปุ่ม + ด้านล่างเพื่อเริ่มจด</div>`;
+        return;
+      }
+
+      listEl.innerHTML = expenses.map(exp => {
+        const cat = appState.settings.categories.find(c => c.id === exp.category) || { icon: 'sparkles', name: exp.category };
+        const payer = trip.members.find(m => m.id === exp.payerId) || { name: 'ไม่ระบุ' };
+        const currSymbol = exp.currency === 'THB' ? '฿' : '¥';
+        const origStr = exp.currency === 'THB' ? '' : `${currSymbol}${formatMoney(exp.amount)} (${exp.currency})`;
+
+        return `
+          <div class="expense-item" onclick="openExpenseModal('${exp.id}')">
+            <div class="exp-left">
+              <div class="exp-cat-icon">${getCategoryIconHTML(cat.icon)}</div>
+              <div class="exp-info">
+                <div class="exp-title">${exp.title}</div>
+                <div class="exp-meta">${exp.date} • จ่ายโดย ${payer.name}</div>
+              </div>
+            </div>
+            <div class="exp-right">
+              <div class="exp-thb">฿${formatMoney(exp.amountTHB)}</div>
+              <div class="exp-orig">${origStr}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTripPage() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+
+      document.getElementById('edit-trip-name').value = trip.name;
+      document.getElementById('edit-trip-start').value = trip.startDate;
+      document.getElementById('edit-trip-end').value = trip.endDate;
+
+      document.getElementById('trip-members-list').innerHTML = trip.members.map((m, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-subtle); padding:8px 12px; border-radius:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label style="cursor:pointer;" title="แตะเพื่ออัปโหลดรูปโปรไฟล์">
+              ${renderAvatarHTML(m)}
+              <input type="file" accept="image/*" style="display:none;" onchange="uploadMemberPhoto(event, ${idx})" />
+            </label>
+            <input type="text" value="${m.name}" onchange="updateMemberName(${idx}, this.value)" style="border:none; background:transparent; font-weight:700; color:var(--text-main); width:130px; outline:none;" />
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px; color:var(--text-muted);">ใส่รูป</span>
+            ${trip.members.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeMemberFromTrip(${idx})">ลบ</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('all-trips-list').innerHTML = appState.trips.map(t => `
+        <div class="card-box" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center; border-color:${t.isActive ? '#222' : 'var(--border-color)'};">
+          <div>
+            <strong>${t.name}</strong> ${t.isActive ? '<span class="badge-status st-receive">กำลังใช้งาน</span>' : ''}
+            <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">${t.startDate} - ${t.endDate} (${t.members.length} คน)</div>
+          </div>
+          ${!t.isActive ? `<button class="btn btn-pastel btn-sm" onclick="switchActiveTrip('${t.id}')">เลือกทริปนี้</button>` : ''}
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function uploadMemberPhoto(event, idx) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          canvas.width = 100;
+          canvas.height = 100;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 100, 100);
+          getActiveTrip().members[idx].photo = canvas.toDataURL('image/jpeg', 0.7);
+          renderTripPage();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateMemberName(idx, val) {
+      if (val.trim()) getActiveTrip().members[idx].name = val.trim();
+    }
+
+    function addMemberToCurrentTrip() {
+      const name = prompt('ชื่อสมาชิกใหม่:');
+      if (!name || !name.trim()) return;
+      const trip = getActiveTrip();
+      trip.members.push({
+        id: 'm_' + Date.now(),
+        name: name.trim(),
+        avatar: name.trim().charAt(0).toUpperCase(),
+        photo: '',
+        color: PASTEL_PALETTE[trip.members.length % PASTEL_PALETTE.length]
+      });
+      renderTripPage();
+    }
+
+    function removeMemberFromTrip(idx) {
+      if (!confirm('ยืนยันการลบสมาชิกคนนี้?')) return;
+      getActiveTrip().members.splice(idx, 1);
+      renderTripPage();
+    }
+
+    function saveCurrentTrip() {
+      const trip = getActiveTrip();
+      trip.name = document.getElementById('edit-trip-name').value.trim() || trip.name;
+      trip.startDate = document.getElementById('edit-trip-start').value;
+      trip.endDate = document.getElementById('edit-trip-end').value;
+      apiCall('saveTrip', trip);
+      alert('บันทึกข้อมูลทริปเรียบร้อย');
+    }
+
+    function createNewTripModal() {
+      const name = prompt('ตั้งชื่อทริปใหม่:');
+      if (!name || !name.trim()) return;
+      const today = new Date().toISOString().split('T')[0];
+      appState.trips.forEach(t => t.isActive = false);
+      const newTrip = {
+        id: 'trip_' + Date.now(),
+        name: name.trim(),
+        startDate: today,
+        endDate: today,
+        isActive: true,
+        members: [
+          { id: 'm_' + Date.now(), name: 'ฉัน', avatar: 'C', photo: '', color: '#FFD6E0' }
+        ]
+      };
+      appState.trips.push(newTrip);
+      apiCall('saveTrip', newTrip);
+    }
+
+    function switchActiveTrip(tripId) {
+      appState.trips.forEach(t => t.isActive = (t.id === tripId));
+      apiCall('setActiveTrip', { id: tripId });
+    }
+
+    function deleteCurrentTrip() {
+      if (appState.trips.length <= 1) {
+        alert('ต้องมีทริปเหลืออย่างน้อย 1 ทริป');
+        return;
+      }
+      if (!confirm('ยืนยันการลบทริปนี้และค่าใช้จ่ายทั้งหมดในทริป?')) return;
+      const tripId = getActiveTrip().id;
+      appState.trips = appState.trips.filter(t => t.id !== tripId);
+      appState.expenses = appState.expenses.filter(e => e.tripId !== tripId);
+      appState.trips[0].isActive = true;
+      apiCall('deleteTrip', { id: tripId });
+    }
+
+    function openExpenseModal(expId = null) {
+      const trip = getActiveTrip();
+      const today = new Date().toISOString().split('T')[0];
+      isSubmitting = false;
+      document.getElementById('btn-save-expense').disabled = false;
+
+      if (expId) {
+        const exp = appState.expenses.find(e => e.id === expId);
+        document.getElementById('modal-exp-title').textContent = 'แก้ไขค่าใช้จ่าย';
+        document.getElementById('exp-id').value = exp.id;
+        document.getElementById('exp-date').value = exp.date;
+        document.getElementById('exp-title').value = exp.title;
+        document.getElementById('exp-amount').value = exp.amount;
+        selectedCategory = exp.category;
+        selectedCurrency = exp.currency;
+        selectedPayer = exp.payerId;
+        selectedSplits = [...exp.splitAmong];
+        document.getElementById('btn-delete-expense').style.display = 'inline-flex';
+      } else {
+        document.getElementById('modal-exp-title').textContent = 'เพิ่มค่าใช้จ่าย';
+        document.getElementById('exp-id').value = '';
+        document.getElementById('exp-date').value = today;
+        document.getElementById('exp-title').value = '';
+        document.getElementById('exp-amount').value = '';
+        selectedCategory = appState.settings.categories[0]?.id || 'food';
+        selectedCurrency = 'THB';
+        selectedPayer = trip.members[0]?.id || '';
+        selectedSplits = trip.members.map(m => m.id);
+        document.getElementById('btn-delete-expense').style.display = 'none';
+      }
+
+      renderModalCategories();
+      renderModalMembers();
+      selectCurrency(selectedCurrency);
+      document.getElementById('expense-modal').classList.add('open');
+      lucide.createIcons();
+    }
+
+    function closeExpenseModal() {
+      document.getElementById('expense-modal').classList.remove('open');
+    }
+
+    function renderModalCategories() {
+      const grid = document.getElementById('exp-cat-grid');
+      grid.innerHTML = appState.settings.categories.map(c => `
+        <button type="button" class="cat-pill ${selectedCategory === c.id ? 'selected' : ''}" onclick="selectedCategory='${c.id}'; renderModalCategories();">
+          ${getCategoryIconHTML(c.icon)}
+          <span>${c.name}</span>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function promptNewCategory() {
+      const name = prompt('ชื่อหมวดหมู่ใหม่:');
+      if (!name || !name.trim()) return;
+      const iconChoices = Object.keys(MINIMAL_ICONS).join(', ');
+      const iconInput = prompt(`เลือกชื่อไอคอนมินิมอล (${iconChoices}):`, 'sparkles') || 'sparkles';
+      const newCat = { id: 'cat_' + Date.now(), name: name.trim(), icon: MINIMAL_ICONS[iconInput] ? iconInput : 'sparkles' };
+      appState.settings.categories.push(newCat);
+      selectedCategory = newCat.id;
+      renderModalCategories();
+      apiCall('saveSettings', { categories: appState.settings.categories });
+    }
+
+    function renderModalMembers() {
+      const trip = getActiveTrip();
+      document.getElementById('exp-payer-chips').innerHTML = trip.members.map(m => `
+        <div class="member-chip ${selectedPayer === m.id ? 'selected' : ''}" onclick="selectedPayer='${m.id}'; renderModalMembers();">
+          ${renderAvatarHTML(m)}
+          <span>${m.name}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('exp-split-chips').innerHTML = trip.members.map(m => `
+        <div class="member-chip ${selectedSplits.includes(m.id) ? 'selected' : ''}" onclick="toggleSplitMember('${m.id}')">
+          ${renderAvatarHTML(m)}
+          <span>${m.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function quickAddMember() {
+      const name = prompt('ชื่อสมาชิกใหม่:');
+      if (!name || !name.trim()) return;
+      const trip = getActiveTrip();
+      const newMem = {
+        id: 'm_' + Date.now(),
+        name: name.trim(),
+        avatar: name.trim().charAt(0).toUpperCase(),
+        photo: '',
+        color: PASTEL_PALETTE[trip.members.length % PASTEL_PALETTE.length]
+      };
+      trip.members.push(newMem);
+      selectedSplits.push(newMem.id);
+      renderModalMembers();
+      apiCall('saveTrip', trip);
+    }
+
+    function toggleSplitMember(id) {
+      if (selectedSplits.includes(id)) {
+        selectedSplits = selectedSplits.filter(x => x !== id);
+      } else {
+        selectedSplits.push(id);
+      }
+      renderModalMembers();
+    }
+
+    function toggleAllSplitMembers() {
+      const allIds = getActiveTrip().members.map(m => m.id);
+      selectedSplits = (selectedSplits.length === allIds.length) ? [] : allIds;
+      renderModalMembers();
+    }
+
+    function selectCurrency(curr) {
+      selectedCurrency = curr;
+      document.querySelectorAll('.curr-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.curr === curr);
+      });
+      updateConvertedTHB();
+    }
+
+    function updateConvertedTHB() {
+      const amt = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const rate = appState.settings.rates[selectedCurrency] || 1;
+      const thb = amt * rate;
+      document.getElementById('converted-preview').textContent = `เทียบเท่า: ฿${formatMoney(thb)} (เรท 1 ${selectedCurrency} = ${rate} THB)`;
+      return thb;
+    }
+
+    function submitExpense() {
+      if (isSubmitting) return;
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const date = document.getElementById('exp-date').value;
+
+      if (!title) return alert('กรุณากรอกชื่อรายการ');
+      if (!amount || amount <= 0) return alert('กรุณากรอกจำนวนเงินให้ถูกต้อง');
+      if (!selectedPayer) return alert('กรุณาเลือกคนจ่าย');
+      if (selectedSplits.length === 0) return alert('กรุณาเลือกคนหารอย่างน้อย 1 คน');
+
+      isSubmitting = true;
+      document.getElementById('btn-save-expense').disabled = true;
+
+      const trip = getActiveTrip();
+      const existingId = document.getElementById('exp-id').value;
+      const amountTHB = updateConvertedTHB();
+
+      const expObj = {
+        id: existingId || ('exp_' + Date.now()),
+        tripId: trip.id,
+        date,
+        title,
+        category: selectedCategory,
+        payerId: selectedPayer,
+        splitAmong: selectedSplits,
+        amount,
+        currency: selectedCurrency,
+        amountTHB: Number(amountTHB.toFixed(2)),
+        createdAt: new Date().toISOString()
+      };
+
+      if (existingId) {
+        const idx = appState.expenses.findIndex(e => e.id === existingId);
+        if (idx > -1) appState.expenses[idx] = expObj;
+      } else {
+        appState.expenses.push(expObj);
+      }
+
+      closeExpenseModal();
+      apiCall('saveExpense', expObj);
+    }
+
+    function confirmDeleteExpense() {
+      const expId = document.getElementById('exp-id').value;
+      if (!expId) return;
+      if (!confirm('ยืนยันการลบรายการค่าใช้จ่ายนี้?')) return;
+      appState.expenses = appState.expenses.filter(e => e.id !== expId);
+      closeExpenseModal();
+      apiCall('deleteExpense', { id: expId });
+    }
+
+    function switchDashTab(tab, btn) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('dash-daily').style.display = tab === 'daily' ? 'block' : 'none';
+      document.getElementById('dash-settle').style.display = tab === 'settle' ? 'block' : 'none';
+      renderDashboard();
+      lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const expenses = getTripExpenses(trip.id);
+
+      const byDate = {};
+      expenses.forEach(e => {
+        if (!byDate[e.date]) byDate[e.date] = [];
+        byDate[e.date].push(e);
+      });
+      const sortedDates = Object.keys(byDate).sort();
+
+      const filterEl = document.getElementById('day-filter');
+      const currentFilter = filterEl.value;
+      filterEl.innerHTML = `<option value="ALL">ภาพรวมทุกวัน</option>` +
+        sortedDates.map(d => `<option value="${d}" ${currentFilter === d ? 'selected' : ''}>${d}</option>`).join('');
+
+      const ctx = document.getElementById('dailyChart').getContext('2d');
+      if (dailyChartInstance) dailyChartInstance.destroy();
+      dailyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sortedDates.map(d => d.slice(5)),
+          datasets: [{
+            label: 'ยอดใช้จ่าย (THB)',
+            data: sortedDates.map(d => byDate[d].reduce((s, x) => s + x.amountTHB, 0)),
+            backgroundColor: ['#FFD6E0', '#CDEAC0', '#C6E6FB', '#F9E488', '#E2D1F9'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const filteredDates = filterEl.value === 'ALL' ? sortedDates.slice().reverse() : [filterEl.value];
+
+      const catTotals = {};
+      expenses.forEach(e => {
+        catTotals[e.category] = (catTotals[e.category] || 0) + e.amountTHB;
+      });
+      document.getElementById('category-breakdown').innerHTML = Object.keys(catTotals).map(catId => {
+        const cat = appState.settings.categories.find(c => c.id === catId) || { icon: 'sparkles', name: catId };
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+            <span style="display:inline-flex; align-items:center; gap:6px;">${getCategoryIconHTML(cat.icon)} ${cat.name}</span>
+            <strong>฿${formatMoney(catTotals[catId])}</strong>
+          </div>
+        `;
+      }).join('') || '<span style="font-size:12px; color:var(--text-muted);">ไม่มีข้อมูล</span>';
+
+      document.getElementById('daily-cards-container').innerHTML = filteredDates.map(date => {
+        const list = byDate[date] || [];
+        const daySum = list.reduce((s, e) => s + e.amountTHB, 0);
+        return `
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
+              <div>
+                <strong>${date}</strong>
+                <span style="font-size:12px; color:var(--text-muted); margin-left:6px;">(${list.length} รายการ)</span>
+              </div>
+              <strong style="font-size:15px;">฿${formatMoney(daySum)}</strong>
+            </div>
+            ${list.map(e => `
+              <div style="display:flex; justify-content:space-between; font-size:13px; padding:4px 0;">
+                <span>${e.title}</span>
+                <span>฿${formatMoney(e.amountTHB)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+
+      renderSettlement(trip, expenses, sortedDates, byDate);
+      lucide.createIcons();
+    }
+
+    function renderSettlement(trip, expenses, sortedDates, byDate) {
+      const totalTHB = expenses.reduce((s, e) => s + e.amountTHB, 0);
+      document.getElementById('rep-trip-title').textContent = `สรุปทริป: ${trip.name}`;
+      document.getElementById('rep-trip-sub').textContent = `${trip.startDate} ถึง ${trip.endDate} | ยอดรวม ฿${formatMoney(totalTHB)}`;
+
+      const paidMap = {};
+      const shareMap = {};
+      trip.members.forEach(m => { paidMap[m.id] = 0; shareMap[m.id] = 0; });
+
+      expenses.forEach(e => {
+        if (paidMap[e.payerId] !== undefined) paidMap[e.payerId] += e.amountTHB;
+        const validSplits = e.splitAmong.filter(id => shareMap[id] !== undefined);
+        const perPerson = validSplits.length > 0 ? e.amountTHB / validSplits.length : 0;
+        validSplits.forEach(id => { shareMap[id] += perPerson; });
+      });
+
+      const balances = trip.members.map(m => {
+        const paid = paidMap[m.id] || 0;
+        const should = shareMap[m.id] || 0;
+        const net = paid - should;
+        return { member: m, paid, should, net };
+      });
+
+      document.getElementById('individual-summary').innerHTML = balances.map(b => {
+        let statusClass = 'st-settled';
+        let statusText = 'ชำระครบแล้ว';
+        if (b.net > 0.5) {
+          statusClass = 'st-receive';
+          statusText = `ได้รับคืน +฿${formatMoney(b.net)}`;
+        } else if (b.net < -0.5) {
+          statusClass = 'st-pay';
+          statusText = `ต้องจ่ายเพิ่ม -฿${formatMoney(Math.abs(b.net))}`;
+        }
+
+        return `
+          <div style="background:#FFFFFF; border-radius:16px; padding:12px; border:1px solid #E8E1D5; display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${renderAvatarHTML(b.member)}
+              <div>
+                <strong style="font-size:14px; color:#222;">${b.member.name}</strong>
+                <div style="font-size:11px; color:#666;">จ่ายจริง ฿${formatMoney(b.paid)} | ควรจ่าย ฿${formatMoney(b.should)}</div>
+              </div>
+            </div>
+            <span class="badge-status ${statusClass}">${statusText}</span>
+          </div>
+        `;
+      }).join('');
+
+      let debtors = balances.filter(b => b.net < -0.5).map(b => ({ name: b.member.name, amount: -b.net })).sort((a, b) => b.amount - a.amount);
+      let creditors = balances.filter(b => b.net > 0.5).map(b => ({ name: b.member.name, amount: b.net })).sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const payAmt = Math.min(debtors[i].amount, creditors[j].amount);
+        transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: payAmt });
+        debtors[i].amount -= payAmt;
+        creditors[j].amount -= payAmt;
+        if (debtors[i].amount < 0.5) i++;
+        if (creditors[j].amount < 0.5) j++;
+      }
+
+      document.getElementById('settlement-transfers').innerHTML = transfers.length > 0
+        ? transfers.map(t => `
+          <div style="background:#FFFFFF; border-radius:14px; padding:10px 14px; border:1px solid #E8E1D5; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#222;">
+            <span><strong>${t.from}</strong> โอนให้ <strong>${t.to}</strong></span>
+            <strong style="color:#A82043;">฿${formatMoney(t.amount)}</strong>
+          </div>
+        `).join('')
+        : `<div style="font-size:13px; color:#666; text-align:center; padding:10px;">ไม่มีรายการค้างโอน</div>`;
+
+      document.getElementById('export-daily-mini').innerHTML = `<strong>สรุปรายวัน:</strong> ` +
+        sortedDates.map(d => `${d} (฿${formatMoney(byDate[d].reduce((s, e) => s + e.amountTHB, 0))})`).join(' • ');
+    }
+
+    async function exportReport(type) {
+      const area = document.getElementById('export-area');
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: '#FAF6F0' });
+      const imgData = canvas.toDataURL('image/png');
+      const filename = `TripBuddy_Report_${new Date().toISOString().slice(0,10)}`;
+
+      if (type === 'png') {
+        const link = document.createElement('a');
+        link.download = filename + '.png';
+        link.href = imgData;
+        link.click();
+      } else {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save(filename + '.pdf');
+      }
+    }
+
+    function renderSettingPage() {
+      document.getElementById('rate-jpy').value = appState.settings.rates.JPY || 0.23;
+      document.getElementById('rate-cny').value = appState.settings.rates.CNY || 4.85;
+    }
+
+    function saveExchangeRates() {
+      const jpy = parseFloat(document.getElementById('rate-jpy').value) || 0.23;
+      const cny = parseFloat(document.getElementById('rate-cny').value) || 4.85;
+      appState.settings.rates = { THB: 1, JPY: jpy, CNY: cny };
+      apiCall('saveSettings', { rates: appState.settings.rates });
+      alert('บันทึกอัตราแลกเปลี่ยนเรียบร้อย');
+    }
+  </script>
+</body>
+</html>
